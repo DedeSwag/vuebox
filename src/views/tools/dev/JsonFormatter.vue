@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import ToolWrapper from '@/components/ToolWrapper.vue'
+import SegmentedControl from '@/components/SegmentedControl.vue'
 import JsonCodeEditor from '@/components/JsonCodeEditor.vue'
 import JsonTreeView from '@/components/JsonTreeView.vue'
 import { readJson, renderJson, unescapeJson } from '@/utils/json'
@@ -103,11 +104,9 @@ function generate() {
   }
   expansion.value = { open: true, version: expansion.value.version + 1 }
 }
-watch([input, indent, autoDecode], () => { output.value = ''; actionError.value = ''; feedback.value = '' }, { flush: 'sync' })
-function apply(value: typeof operation.value) {
-  operation.value = value
-  generate()
-}
+watch([input, indent, autoDecode, operation], () => { output.value = ''; actionError.value = ''; feedback.value = '' }, { flush: 'sync' })
+// 同一轮输入和模式变更合并处理，先清除旧结果，再自动生成当前模式的结果。
+watch([input, indent, autoDecode, operation], generate)
 function clear() {
   importVersion++
   input.value = ''
@@ -156,23 +155,16 @@ function setExpanded(open: boolean) {
         <div id="json-result-dialog-content" class="result-dialog-content" />
       </dialog>
       <div class="toolbar">
-        <div class="actions">
-          <button
-            class="primary"
-            :disabled="!parsed.root || !!parsed.error"
-            @click="apply('pretty')"
-          >
-            格式化美化
-          </button>
-          <button
-            :disabled="!parsed.root || !!parsed.error"
-            @click="apply('compact')"
-          >
-            压缩 / 单行
-          </button>
-          <button :disabled="!input" @click="apply('escape')">转义</button>
-          <button :disabled="!input" @click="apply('unescape')">反转义</button>
-        </div>
+        <SegmentedControl
+          v-model="operation"
+          label="JSON 处理模式"
+          :options="[
+            { value: 'pretty', label: '格式化' },
+            { value: 'compact', label: '压缩' },
+            { value: 'escape', label: '转义' },
+            { value: 'unescape', label: '反转义' },
+          ]"
+        />
         <label class="indent-label"
           >缩进<select v-model="indent">
             <option value="  ">2 空格</option>
@@ -349,7 +341,7 @@ function setExpanded(open: boolean) {
       <details class="help">
         <summary>使用说明与转义规则</summary>
         <p>
-          输入或选项修改后会清除旧结果，点击格式化、压缩、转义或反转义生成新结果。结果区支持独立编辑；代码与树形视图共享同一份结果。
+          默认使用格式化模式，粘贴或修改原始输入后自动更新结果；切换模式、缩进或自动识别选项也会自动更新。结果区支持独立编辑；代码与树形视图共享同一份结果。
         </p>
         <p>
           转义：将原始输入包装为合法 JSON
@@ -431,10 +423,6 @@ summary:focus-visible {
 }
 .actions {
   flex-wrap: wrap;
-}
-button.primary {
-
-  font-weight: 600;
 }
 .indent-label {
   display: flex;

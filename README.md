@@ -133,7 +133,8 @@ import ToolWrapper from '@/components/ToolWrapper.vue'
 | 编码 / 格式化 | 时间戳转换、Base64 编解码、图片 Base64、JSON 格式化、JWT 解析、URL 编解码 |
 | 开发辅助 | 进制转换、颜色转换、Cron 表达式、UUID 生成、SQL 格式化、时区转换、HTTP 状态码速查 |
 | 文本处理 | 文本差异对比、文本字数统计、正则表达式测试 |
-| 图片 | 图片取色器 |
+| 图片 | 图片取色器、二维码生成 |
+| PDF工具 | 图片转PDF |
 | 数据处理 | Excel 转 JSON |
 | 加密 / 哈希 | 哈希计算、随机密码生成 |
 | 生活工具 | 世界时钟、朱富贵火锅菜价计算器 |
@@ -161,6 +162,8 @@ import ToolWrapper from '@/components/ToolWrapper.vue'
 
 ## 本地运算与验证
 
+- 图片转PDF（`/images-to-pdf`）：多选或拖入 JPG、PNG、WebP、GIF 图片，预览、拖拽或按钮排序，支持单张删除和清空。设置 A4 / 自定义宽高（20～1000 mm）、纵横方向、留白 / 居中裁剪与边距，点击生成后下载 PDF。最多 50 张、单张 15 MiB、总计 80 MiB；单张不超过 2400 万像素及 16384 px 单边。GIF 取第一帧、透明底转白色，导出最长边限制为 2400 px 并转为高质量 JPEG。jsPDF 在本地 Worker 生成，不请求后端；修改输入或排序取消旧任务并使下载失效。
+- 二维码生成（`/qrcode`，当前生产子路径入口为 `/tools/qrcode`）：输入文本、网址或纯数字后实时预览，可配置 128～512 px 尺寸、HEX 前景/背景色及 L/M/Q/H 纠错等级。支持本地 Logo 上传、开关及 10%～25% 大小调整，下载 PNG；非法颜色回退默认值，超长内容与图片加载失败显示中文提示。二维码编码使用本地 `qrcode` Worker，输入变化取消旧任务；PNG 保留至少四个模块的空白边距。Logo 最大 5 MiB / 400 万像素，建议搭配 H 级纠错并扫码验证。`tests/qrCode.test.ts` 使用独立解码器验证内容往返和带中心遮挡的示例。
 - Excel 转 JSON（`/data/excel-to-json`）：本地导入 `.xlsx` / `.xls`，选择工作表，配置对象数组或二维数组、起始行、值类型、空行和缩进。日期按显示文本输出，公式使用已有缓存结果；重复和空表头自动处理，支持复制和下载完整 JSON。通过 Worker 解析，可取消；文件最大 10 MiB，单表最多 50000 行、256 列、50 万格。采用 [SheetJS 官方分发版本](https://docs.sheetjs.com/docs/getting-started/installation/nodejs/) 0.20.3，打包进本地 Worker，运行时不请求外部 CDN。
 - 图片取色器（`/image/color-picker`）：选择或拖入本地图片，按原图像素取色并复制 HEX、RGB(A)、HSL(A)，保留透明度和最近 12 色。支持方向键微调取色位置，移动端可轻触取色；单张最大 10 MiB、2400 万像素，动图取加载时的一帧。
 - 图片 Base64（`/dev/image-base64`）：选图或拖入文件，输出完整 Data URL 或纯 Base64；支持反向还原、预览和下载。单张图片最大 5 MiB，支持 PNG、JPEG、GIF、WebP、BMP、ICO、AVIF、SVG；预览能力取决于浏览器。
