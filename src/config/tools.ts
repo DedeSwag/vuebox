@@ -193,6 +193,16 @@ export const tools: ToolMeta[] = [
     component: () => import('@/views/tools/pdf/ImagesToPdf.vue'),
   },
   {
+    name: 'pdf-watermark-remover',
+    title: 'PDF 去水印',
+    description: '本地移除扫描全能王底部及右下角水印，支持手动框选、全页应用',
+    category: 'pdf',
+    icon: '◩',
+    keywords: ['pdf', '去水印', '删除水印', '扫描全能王', 'camscanner', '扫描件', '二维码', '页脚', '手动框选', '遮盖'],
+    path: '/pdf-watermark-remover',
+    component: () => import('@/views/tools/pdf/PdfWatermarkRemover.vue'),
+  },
+  {
     name: 'excel-to-json',
     title: 'Excel 转 JSON',
     description: '本地读取 Excel，选择工作表、配置字段与数据类型，导出 JSON',
